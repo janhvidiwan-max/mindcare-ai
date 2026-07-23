@@ -1,0 +1,99 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           String       @id @default(uuid())
+  email        String       @unique
+  password     String?
+  googleId     String?      @unique
+  resetToken   String?
+  resetTokenExpiry DateTime?
+  firstName    String?
+  lastName     String?
+  createdAt    DateTime     @default(now())
+  updatedAt    DateTime     @updatedAt
+  moodEntries  MoodEntry[]
+  habits       Habit[]
+  sleepEntries SleepEntry[]
+  therapistProfile Therapist?
+  appointments Appointment[]
+  communityPosts CommunityPost[]
+}
+
+model MoodEntry {
+  id          String   @id @default(uuid())
+  userId      String
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  moodValue   Int      
+  stressLevel Int      
+  energyLevel Int      
+  notes       String?
+  createdAt   DateTime @default(now())
+}
+
+model Habit {
+  id          String     @id @default(uuid())
+  userId      String
+  user        User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name        String
+  description String?
+  frequency   String     
+  logs        HabitLog[]
+  createdAt   DateTime   @default(now())
+}
+
+model HabitLog {
+  id        String   @id @default(uuid())
+  habitId   String
+  habit     Habit    @relation(fields: [habitId], references: [id], onDelete: Cascade)
+  completed Boolean  @default(true)
+  date      DateTime @default(now())
+}
+
+model SleepEntry {
+  id          String   @id @default(uuid())
+  userId      String
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  sleepTime   DateTime
+  wakeTime    DateTime
+  quality     Int      
+  score       Int?
+  notes       String?
+  createdAt   DateTime @default(now())
+}
+
+model Therapist {
+  id           String   @id @default(uuid())
+  userId       String   @unique
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  specialty    String
+  rating       Float    @default(5.0)
+  availability String   // JSON
+  appointments Appointment[]
+}
+
+model Appointment {
+  id          String    @id @default(uuid())
+  userId      String
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  therapistId String
+  therapist   Therapist @relation(fields: [therapistId], references: [id], onDelete: Cascade)
+  date        DateTime
+  status      String    @default("SCHEDULED")
+}
+
+model CommunityPost {
+  id          String   @id @default(uuid())
+  userId      String
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  content     String
+  isAnonymous Boolean  @default(true)
+  likes       Int      @default(0)
+  createdAt   DateTime @default(now())
+}
